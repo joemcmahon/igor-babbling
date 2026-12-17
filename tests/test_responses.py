@@ -1,5 +1,7 @@
 import pytest
-from responses import load_pool, get_random
+import random
+
+from responses import load_pool, get_random, pick_response
 
 
 def _write(tmp_path, text, name="pool.txt"):
@@ -56,3 +58,21 @@ def test_get_random_returns_item_from_pool():
 
 def test_get_random_empty_pool_returns_none():
     assert get_random([]) is None
+
+
+def test_pick_response_uses_pool():
+    assert pick_response(["abc"], ["xyz"]).lower() == "abc"
+
+
+def test_pick_response_falls_back():
+    assert pick_response([], ["xyz"]).lower() == "xyz"
+
+
+def test_pick_response_all_empty_returns_none():
+    assert pick_response([], []) is None
+
+
+def test_pick_response_applies_weirdcase():
+    result = pick_response(["a" * 50], [], random.Random(3))
+    assert result != "a" * 50
+    assert result.lower() == "a" * 50

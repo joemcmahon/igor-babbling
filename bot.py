@@ -1,5 +1,5 @@
 # bot.py
-"""Spud Snarking Bot — Discord personality bot for Radiospiral."""
+"""Igor — weird Discord personality bot for RadioSpiral's Outer Limits."""
 
 import logging
 import os
@@ -8,22 +8,23 @@ from pathlib import Path
 import discord
 from dotenv import load_dotenv
 
-logger = logging.getLogger("spud")
+logger = logging.getLogger("igor")
 
 from handlers import MatchResult, dispatch
-from responses import get_random, load_pool
+from responses import load_pool, pick_response
 
 load_dotenv()
 
+BOT_NAME = os.getenv("BOT_NAME", "igor").lower()
+
 DATA_DIR = Path(__file__).parent / "data"
 
-# Load all response pools at startup
+# Load all response pools at startup; empty pools fall back to snark
 POOLS = {
-    MatchResult.OBLIQUE: load_pool(DATA_DIR / "strategies.yml"),
-    MatchResult.GREETING: load_pool(DATA_DIR / "greetings.yml"),
-    MatchResult.GOODNIGHT: load_pool(DATA_DIR / "goodnight.yml"),
-    MatchResult.THANKS: load_pool(DATA_DIR / "thanks.yml"),
-    MatchResult.SNARK: load_pool(DATA_DIR / "snark.yml"),
+    MatchResult.GREETING: load_pool(DATA_DIR / "greetings.txt"),
+    MatchResult.GOODNIGHT: load_pool(DATA_DIR / "goodnight.txt"),
+    MatchResult.THANKS: load_pool(DATA_DIR / "thanks.txt"),
+    MatchResult.SNARK: load_pool(DATA_DIR / "snark.txt"),
 }
 
 intents = discord.Intents.default()
@@ -34,7 +35,7 @@ client = discord.Client(intents=intents)
 
 @client.event
 async def on_ready():
-    logger.info(f"Spud is lurking as {client.user}")
+    logger.info(f"Igor is lurking as {client.user}")
 
 
 @client.event
@@ -44,11 +45,10 @@ async def on_message(message: discord.Message):
         return
 
     text = message.content
-    bot_name = client.user.display_name.lower() if client.user else "spud"
     is_mentioned = (
         client.user in message.mentions
         or isinstance(message.channel, discord.DMChannel)
-        or bot_name in text.lower()
+        or BOT_NAME in text.lower()
     )
 
     logger.debug(f"MSG [{message.channel}] {message.author}: {text!r} (mentioned={is_mentioned})")
@@ -57,7 +57,7 @@ async def on_message(message: discord.Message):
     if result is None:
         return
 
-    response = get_random(POOLS[result])
+    response = pick_response(POOLS[result], POOLS[MatchResult.SNARK])
     logger.info(f"RESPOND [{result.name}]: {response!r}")
     if response:
         await message.channel.send(response)

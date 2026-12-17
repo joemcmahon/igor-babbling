@@ -1,33 +1,42 @@
-# Spud's personality module
+# Igor's personality module
 
-Our robot DJ at RadioSpiral has gone through a number of implementations, but he's always been himself:
-a somewhat snarky and flippant little bot, who tends to pipe up when he's mentioned (or spoken to!), and
-who has a fascination with Brian Eno's Oblique Strategies.
+Igor haunts the Outer Limits channel at RadioSpiral. He's a mad scientist, and he is a little (or a lot) weird.
+Like Spud, he lurks in every channel and pipes up when someone says his name, @-mentions him, or DMs him.
+Unlike Spud, everything he says comes out in rAnDoM cApS, because of course it does.
 
 This repository implements a Discord bot that uses presence intent to lurk in all the channels, and
-message intent to watch the text go by and chime in when someone mentions him. Ask him for a "strategy" (or say "oblique") while addressing him
-and he'll hand you an Oblique Strategy.
+message intent to watch the text go by and chime in when someone addresses him.
 
-This version of Spud keeps his responses in YAML files, making it easy to expand his vocabulary. His self-recognition
-is hard-coded but there's no reason that couldn't be moved to his .env at a later date to make other lurker bots.
+# His vocabulary
 
-# Running Spud
+Igor's responses live in plain-text files in `data/`, one response per line:
 
-Pretty easy! Create a .env with a Discord bot token. The bot should have
+- `greetings.txt` — when someone says hi
+- `goodnight.txt` — when someone says goodbye
+- `thanks.txt` — when someone thanks him
+- `snark.txt` — everything else
+
+Blank lines are ignored, and lines starting with `#` are comments. If a category's file is empty,
+Igor answers from `snark.txt` instead, so he's always in character. Capital letters you write in the files
+stay capitals; Igor only randomly capitalizes the lowercase ones. Discord mentions, emoji, and URLs are left alone.
+
+# Running Igor
+
+Create a Discord bot with:
  - Public bot
  - Presence intent
  - Message content intent
 
-And that's it. Create your bot token with those set and you're good to go. Copy that to .env as the value of
-BOT_TOKEN, and do `docker compose up --build` to launch him.
+Copy `.env.example` to `.env` and set `DISCORD_BOT_TOKEN` to your bot token. `BOT_NAME` sets the name he
+answers to (default `igor`). Then `docker compose up --build` to launch him.
 
-Once he's up, invite him to your Discord, and he'll be everywhere, listening for his trigger keywords.
+Once he's up, invite him to your Discord, and he'll be everywhere, listening for his name.
 
-# Possible enhancements
+# Running the tests
 
-This is a good skeleton for any bot you'd like to have looking to be helpful behind the scenes, since he sees all and knows all.
-He has the advantage that every user can address him, but also the disadvantage that every user can ask him to do things. I
-recommend that you keep him limited to minor things, like weather lookups or the like. You probably shouldn't, for instance,
-hook him up to an LLM and allow arbitrary queries.
+    python3 -m pytest tests
 
-Have fun!
+# A word of caution
+
+Every user can address Igor, so keep him limited to harmless things. You probably shouldn't, for instance,
+hook him up to an LLM and allow arbitrary queries. He's weird enough already.

@@ -47,3 +47,13 @@ def get_random(pool: list[str]) -> str | None:
     if not pool:
         return None
     return random.choice(pool)
+
+
+def pick_response(
+    pool: list[str], fallback: list[str], rng: random.Random | None = None
+) -> str | None:
+    """Pick from pool (or fallback if pool is empty) and weirdcase it. None if both empty."""
+    source = pool or fallback
+    if not source:
+        return None
+    return weirdcase((rng or random).choice(source), rng)
