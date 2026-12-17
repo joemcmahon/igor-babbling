@@ -1,10 +1,9 @@
-"""Message matchers for Spud bot. Each function takes message text, returns bool."""
+"""Message matchers for Igor bot. Each function takes message text, returns bool."""
 
 import random
 import re
 from enum import Enum, auto
 
-_OBLIQUE_RE = re.compile(r"\boblique\b|\bstrateg(?:y|ies)\b", re.IGNORECASE)
 _GREETING_RE = re.compile(
     r"\b(?:hi|hey|hoi|yo|hai|hello|howdy|greetings|sup"
     r"|good\s+(?:morning|day|afternoon|evening))\b",
@@ -21,10 +20,6 @@ _THANKS_RE = re.compile(
 )
 
 
-def matches_oblique(text: str) -> bool:
-    return bool(_OBLIQUE_RE.search(text))
-
-
 def matches_greeting(text: str) -> bool:
     return bool(_GREETING_RE.search(text))
 
@@ -37,8 +32,7 @@ def matches_thanks(text: str) -> bool:
     return bool(_THANKS_RE.search(text))
 
 
-# Probability constants — tune these to adjust Spud's chattiness
-OBLIQUE_PROBABILITY = 1.0
+# Probability constants — tune these to adjust Igor's chattiness
 GREETING_PROBABILITY = 1.0
 GOODNIGHT_PROBABILITY = 1.0
 THANKS_PROBABILITY = 0.98
@@ -46,7 +40,6 @@ SNARK_PROBABILITY = 0.90
 
 
 class MatchResult(Enum):
-    OBLIQUE = auto()
     GREETING = auto()
     GOODNIGHT = auto()
     THANKS = auto()
@@ -55,27 +48,23 @@ class MatchResult(Enum):
 
 def dispatch(text: str, is_mentioned: bool) -> MatchResult | None:
     """Run text through matcher chain in priority order. Returns match type or None."""
-    # Spud only responds when mentioned or DMed
+    # Igor only responds when mentioned or DMed
     if not is_mentioned:
         return None
 
-    # 1. Oblique — checked first so "hey spud, any strategies?" gets one
-    if matches_oblique(text) and random.random() < OBLIQUE_PROBABILITY:
-        return MatchResult.OBLIQUE
-
-    # 2. Greeting
+    # 1. Greeting
     if matches_greeting(text) and random.random() < GREETING_PROBABILITY:
         return MatchResult.GREETING
 
-    # 3. Goodnight
+    # 2. Goodnight
     if matches_goodnight(text) and random.random() < GOODNIGHT_PROBABILITY:
         return MatchResult.GOODNIGHT
 
-    # 4. Thanks
+    # 3. Thanks
     if matches_thanks(text) and random.random() < THANKS_PROBABILITY:
         return MatchResult.THANKS
 
-    # 5. Catch-all snark
+    # 4. Catch-all snark
     if random.random() < SNARK_PROBABILITY:
         return MatchResult.SNARK
 
