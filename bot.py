@@ -10,12 +10,12 @@ from dotenv import load_dotenv
 
 logger = logging.getLogger("igor")
 
-from handlers import MatchResult, dispatch
+from handlers import MatchResult, dispatch, mentions_name, resolve_bot_name
 from responses import load_pool, pick_response
 
 load_dotenv()
 
-BOT_NAME = os.getenv("BOT_NAME", "igor").lower()
+BOT_NAME = resolve_bot_name(os.getenv("BOT_NAME"))
 
 DATA_DIR = Path(__file__).parent / "data"
 
@@ -48,7 +48,7 @@ async def on_message(message: discord.Message):
     is_mentioned = (
         client.user in message.mentions
         or isinstance(message.channel, discord.DMChannel)
-        or BOT_NAME in text.lower()
+        or mentions_name(text, BOT_NAME)
     )
 
     logger.debug(f"MSG [{message.channel}] {message.author}: {text!r} (mentioned={is_mentioned})")

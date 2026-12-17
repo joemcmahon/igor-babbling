@@ -69,3 +69,17 @@ def dispatch(text: str, is_mentioned: bool) -> MatchResult | None:
         return MatchResult.SNARK
 
     return None
+
+
+DEFAULT_BOT_NAME = "igor"
+
+
+def resolve_bot_name(raw: str | None) -> str:
+    """Normalize BOT_NAME from the environment; blank or missing means the default."""
+    name = (raw or "").strip().lower()
+    return name or DEFAULT_BOT_NAME
+
+
+def mentions_name(text: str, name: str) -> bool:
+    """True if name appears as a whole word ('igor', "Igor's"), not inside 'vigorous'."""
+    return bool(re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE))

@@ -5,6 +5,8 @@ from handlers import (
     matches_goodnight,
     matches_thanks,
     dispatch,
+    mentions_name,
+    resolve_bot_name,
     MatchResult,
 )
 
@@ -120,3 +122,25 @@ class TestDispatch:
 
     def test_no_oblique_member(self):
         assert not hasattr(MatchResult, "OBLIQUE")
+
+
+class TestNameMatching:
+    def test_matches_bare_name(self):
+        assert mentions_name("hey igor, you there?", "igor")
+
+    def test_matches_case_insensitive(self):
+        assert mentions_name("IGOR!", "igor")
+
+    def test_matches_possessive(self):
+        assert mentions_name("is that Igor's lab?", "igor")
+
+    def test_rejects_name_inside_words(self):
+        assert not mentions_name("a vigorous, rigorous debate", "igor")
+
+    def test_blank_bot_name_defaults_to_igor(self):
+        assert resolve_bot_name("") == "igor"
+        assert resolve_bot_name("   ") == "igor"
+        assert resolve_bot_name(None) == "igor"
+
+    def test_bot_name_normalized(self):
+        assert resolve_bot_name(" Fritz ") == "fritz"
